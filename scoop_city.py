@@ -99,9 +99,9 @@ class Container:
         if self.type == "cup":
             self.cost = 0.00
         elif self.type == "cone":
-            self.type = 0.50
+            self.cost = 0.50
         elif self.type == "waffle cone":
-            self.type = 1.00
+            self.cost = 1.00
 
     def get_type(self):
         """Returns the type of the container."""
