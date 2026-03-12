@@ -1,9 +1,9 @@
 """
-Author:         YOUR NAME
-Date:           DATE
+Author:         Reid Payne
+Date:           3/11/2026
 Assignment:     Lab 08
 Course:         CPSC1050
-Lab Section:    SECTION
+Lab Section:    001
 
 CODE DESCRIPTION: Ice Cream Shop ordering system using classes and objects.
 
@@ -45,8 +45,12 @@ def ask_flavor(ice_cream):
 
     print("What flavor of ice cream would you like to order?")
     print(f"Your options are: {', '.join(ice_cream.get_options())}.")
-
-    print("Please put in a valid ice cream flavor.")
+    
+    flavor = input().strip().lower()
+    while flavor not in ice_cream.get_options():
+        print("Please put in a valid ice cream flavor.")
+        flavor = input().strip().lower()
+    ice_cream.set_flavor(flavor)
 
 
 def ask_deluxe(ice_cream):
@@ -55,40 +59,54 @@ def ask_deluxe(ice_cream):
     Hint: Use ask_yes_no() and pass the result to ice_cream.set_deluxe_brand().
         The prompt is: "Would you like the deluxe brand? (Yes/No)"
     """
-    pass
-
+    ice_cream.set_deluxe_brand(ask_yes_no("Would you like the deluxe brand? (Yes/No)"))
 
 def ask_scoops(ice_cream):
     """Asks the customer how many scoops they want, validates, and sets it."""
 
     print("How many scoops would you like to order?")
+    num_scoops = int(input())
 
-    print("Please enter a number greater than 0")
+    while num_scoops <= 0:
+        print("Please enter a number greater than 0")
+        num_scoops = int(input())
+    ice_cream. set_num_scoops(num_scoops)
 
 
 def ask_toppings(ice_cream):
     """Asks the customer for toppings until they say 'done', adding each to the ice cream."""
 
     print("Which toppings would you like? Enter done if you do not want any.")
-    # Hint: Create a Topping() to access get_options(), then use ', '.join()
+    topping = Topping()
     print(f"Your options are: {', '.join(topping.get_options())}.")
 
-    print("Please put in a valid topping type.")
+    topping_type = input().strip().lower()
 
-    # Hint: Use ice_cream.add_topping(topping) to add each topping one at a time
-    print(f"Topping {topping.get_type()} added for ${topping.get_cost():.2f}")
-    print("Enter done if you are done selecting toppings, or enter another topping.")
+    while topping_type != "done":
+        if not topping.is_available(topping_type):
+            print("Please put in a valid topping type.")
+        else:
+            topping = Topping()
+            topping.set_type(topping_type)
+            ice_cream.add_topping(topping)
+            print(f"Topping {topping.get_type()} added for ${topping.get_cost():.2f}")
+            print("Enter done if you are done selecting toppings, or enter another topping.")
+        
+        topping_type = input().strip().lower()
 
 
 def ask_container(ice_cream):
     """Asks the customer which container they want, validates, and sets it."""
 
     print("What container would you like?")
-    # Hint: Create a Container() to access get_options(), then use ', '.join()
+    container = Container()
     print(f"Your options are: {', '.join(container.get_options())}.")
-
-    print("Please put in a valid container type.")
-
+    container_type = input().strip().lower()
+    while container_type not in container.get_options():
+        print("Please put in a valid container type.")
+        container_type = input().strip().lower()
+    container.set_type(container_type)
+    ice_cream.set_container(container)
 
 def confirm_order(ice_cream):
     """Shows the ice cream summary and asks the customer to confirm.
@@ -97,6 +115,8 @@ def confirm_order(ice_cream):
     Hint: print the ice cream, then use ask_yes_no to get confirmation."""
 
     print("Your ice cream:")
+    print(ice_cream)
+    return ask_yes_no("Is this correct? (Yes/No)")
 
 
 def build_ice_cream():
@@ -111,7 +131,13 @@ def build_ice_cream():
         6. Call ask_container(ice_cream)
         7. Return the ice cream
     """
-    pass
+    ice_cream = IceCream()
+    ask_flavor(ice_cream)
+    ask_deluxe(ice_cream)
+    ask_scoops(ice_cream)
+    ask_toppings(ice_cream)
+    ask_container(ice_cream)
+    return ice_cream
 
 
 def main():
@@ -120,10 +146,23 @@ def main():
     print("What is your name?")
     # Store the customer's name in customer_name, then set it on the receipt
 
+    name = input().strip()
+    receipt = Receipt()
+    receipt.set_name(name)
+    ordering = True
+    while ordering:
+        ice_cream = build_ice_cream()
+        if confirm_order(ice_cream):
+            receipt.add(ice_cream)
+
     # Order loop: use ordering as your loop variable
     # Inside: build_ice_cream, confirm_order, add to receipt
 
-    print("Your order so far:")
+        print("Your order so far:")
+        print(receipt)
+        ordering = ask_yes_no("Would you like to order another ice cream? (Yes/No)")
+
+    print(receipt)
     # Hint: Use print(receipt) to display the receipt (Receipt has __str__)
 
     # Use ask_yes_no("Would you like to order another ice cream? (Yes/No)")

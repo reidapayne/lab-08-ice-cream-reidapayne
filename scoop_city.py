@@ -65,7 +65,9 @@ class Container:
 
         Hint: This is identical to Topping.__init__.
         """
-        pass
+        self.type = ""
+        self.cost = 0.0
+        self.options = ["cup", "cone", "waffle cone"]
 
     def is_available(self, type):
         """Returns True if the store carries this container, False otherwise."""
@@ -90,7 +92,16 @@ class Container:
 
         Hint: This follows the exact same pattern as Topping.set_type.
         """
-        pass
+        if not self.is_available(type):
+            return
+    
+        self.type = type.lower()
+        if self.type == "cup":
+            self.cost = 0.00
+        elif self.type == "cone":
+            self.type = 0.50
+        elif self.type == "waffle cone":
+            self.type = 1.00
 
     def get_type(self):
         """Returns the type of the container."""
@@ -115,18 +126,18 @@ class IceCream:
 
     # TODO #3: Implement __init__
     def __init__(self):
-        """Initializes the IceCream object with default attribute values.
 
-        Attributes to initialize:
-            self.flavor (str): defaults to ""
-            self.num_scoops (int): defaults to 0
-            self.price_per_scoop (float): defaults to 0.0
-            self.is_deluxe_brand (bool): defaults to False
-            self.toppings (list): defaults to []
-            self.container: defaults to None
-            self.options (list): defaults to ["vanilla", "chocolate", "strawberry"]
+        """Initializes the IceCream object with default attribute values.
         """
-        pass
+        
+        self.flavor = ""
+        self.num_scoops = 0
+        self.price_per_scoop = 0.0
+        self.is_deluxe_brand = False
+        self.toppings = []
+        self.container = None
+        self.options = ["vanilla", "chocolate", "strawberry"]
+
 
     def is_available(self, flavor):
         """Returns True if the store carries this flavor, False otherwise."""
@@ -152,7 +163,18 @@ class IceCream:
         Hint: Look at how Topping.set_type sets both self.type and self.cost.
         This method does the same thing — sets two attributes based on input.
         """
-        pass
+        
+        if not self.is_available(flavor):
+            return
+        self.flavor = flavor.lower()
+        if self.flavor == "vanilla":
+            self.price_per_scoop = 1.05
+        elif self.flavor == "chocolate":
+            self.price_per_scoop = 1.12
+        elif self.flavor == "strawberry":
+            self.price_per_scoop = 1.32
+
+
 
     def get_flavor(self):
         """Returns the flavor of the IceCream."""
@@ -212,7 +234,21 @@ class IceCream:
             4. If self.container is not None, add the container's cost
             5. Return the total
         """
-        pass
+        
+        total_price = self.num_scoops * self.price_per_scoop
+
+        if self.is_deluxe_brand:
+            total_price *= 1.42
+        
+        for topping in self.toppings:
+            total_price += topping.get_cost()
+
+        if self.container != None:
+            total_price += self.container.get_cost()
+
+        return total_price
+
+        
 
     # TODO #6: Implement __str__
     def __str__(self):
@@ -243,7 +279,23 @@ class IceCream:
         Hint: Study how Topping.get_type() and Topping.get_cost() work — you
         will call those methods on each topping in self.toppings.
         """
-        pass
+
+        info = ""
+        info += f"\nFlavor: {self.flavor}"
+        info += f"\nScoops: {self.num_scoops}"
+        info += f"\nDeluxe: {self.is_deluxe_brand}"
+        info += "\nToppings: "
+
+        if not self.toppings:
+            info += "NONE"
+        else:
+            info += " ".join(t.get_type() for t in self.toppings)
+        info += f"\nContainer: {self.container.get_type() if self.container else 'NONE'}"
+        info += f"\nTotal: ${self.calc_total():.2f}\n"
+        return info
+        
+        
+        
 
 
 # ============================================================================
@@ -280,7 +332,11 @@ class Receipt:
             3. Add each ice cream's calc_total() to the running total
             4. Return the total
         """
-        pass
+        
+        total = 0.0
+        for i in self.ice_creams:
+            total += i.calc_total()
+        return total
 
     # TODO #8: Implement __str__
     def __str__(self):
@@ -305,4 +361,12 @@ class Receipt:
         Hint: This is the same pattern as IceCream.__str__ — build a string
         with += and return it. Use str() to convert each ice cream to text.
         """
-        pass
+        
+        info = f"\nAdkins' Scoop City Receipt\n"
+        info += f"Customer Name: {self.name}\n"
+
+        for i in self.ice_creams:
+            info += str(i) + "\n"
+
+        info += f"Final Total: ${self.calc_total():.2f}"
+        return info
